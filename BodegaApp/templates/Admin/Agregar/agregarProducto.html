@@ -1,0 +1,64 @@
+{% extends 'Admin/baseAdmin.html' %}
+{% load static %}
+{% block titulo %}
+Agregar Producto
+{% endblock %}
+{% block content %}
+<div style="padding: 4%;"></div>
+<div style="text-align: center; color: aliceblue;">
+    <h1>Agregar Producto</h1>
+</div>
+<section class="d-flex justify-content-center " id="formulario">
+    <div class="card col-sm-6 p-3" style="background-color: gray;">
+        <div class="mb-2">
+            <form action="{% url 'AGREPRODUCTO' %}" method="POST" id="form" onsubmit="return validarProducto(event) " enctype="multipart/form-data">
+                {% csrf_token %}
+                <script>
+                    {% if mensaje %}
+                        Swal.fire({
+                            title: 'Error al guardar',
+                            text: '{{ mensaje }}',         
+                            icon: 'error',
+                            confirmButtonText: 'Aceptar'
+                        });
+                    {% endif %}
+                </script>
+                <div class="mb-2 form-input">
+                    <input type="text" class="form-control" style="border-radius: 10px; text-align: center;"
+                        name="nombre_pro" id="nombre_pro" placeholder="Ingrese nombre producto *" autofocus required>
+                </div>
+                <div class="mb-2 form-input">
+                    <input type="number" class="form-control" style="border-radius: 10px; text-align: center;"
+                        name="stock" id="stock" placeholder="Ingrese stock *" autofocus required>
+                </div>
+                <div class="mb-2 form-input">
+                    <label for="selectCliente">* Seleccione un representante de la empresa cliente:</label>
+                    <select class="form-select" aria-label="Default select example" id="selectCliente" name="selectCliente">
+                        {% for nom in clientes %}
+                        <option value="{{nom.rut}}">{{nom.primer_nombre}} {{nom.apellido_paterno}} - {{nom.cliente.id_sucursal.rut_empresa.nombre_empresa}}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="mb-2 form-input">
+                    <label for="selectSector">* Selecciona un sector:</label>
+                    <select class="form-select" aria-label="Default select example" id="selectSector" name="selectSector">
+                        {% for area in areas %}
+                        <option value="{{ area.id_area}}">{{area.sector}} - {{area.id_bodega.nombre_bodega}}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="mb-3">
+                    <label for="formFileProducto" class="form-label">Subir foto</label>
+                    <input class="form-control" type="file" id="foto_prod" name="foto_prod" accept="image/*">
+                </div>
+                <div class="d-grid gap-5 d-md-flex justify-content-md-center" style="padding-top: 15%;">
+                    <a href="{% url 'ADMPRODUCTO' %}"><button class="btn btn-danger btn-lg me-md-5"
+                            type="button">Cancelar</button></a>
+                    <button class="btn btn-success btn-lg" type="submit">Confirmar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</section>
+
+{% endblock %}

@@ -1,0 +1,163 @@
+{% extends 'web/base.html' %}
+
+{% block titulo %}
+Registrarse
+{% endblock %}
+
+{% block nav %}
+
+{% endblock %}
+
+{% block content %}
+<h2 class="text-center text-white mt-2">Gestiona Bodega</h2>
+<div class="container w-50 mt-5 mb-5 rounded center" style="background-color: silver;">
+    <div class="row align-items-stretch">
+        <form method="post" class="mt-3">
+            {% csrf_token %}
+                <div class="mb-3">
+                    <input type="text" class="form-control text-center text-black" id="txtPrimerNombre" name="txtPrimerNombre" placeholder="Primer Nombre *" required>
+                </div>
+                <div class="mb-3">
+                    <input type="text" class="form-control text-center text-black" id="exampleFormControlInput1" name="txtSegundoNombre" placeholder="Segundo Nombre" required>
+                </div>
+                <div class="mb-3">
+                    <input type="text" class="form-control text-center text-black" id="exampleFormControlInput1" name="txtApellidoPaterno" placeholder="Apellido Paterno *" required>
+                </div>
+                <div class="mb-3">
+                    <input type="text" class="form-control text-center text-black" id="exampleFormControlInput1" name="txtApellidoMaterno" placeholder="Apellido Materno *" required>
+                </div>
+                <div class="mb-3">
+                    <input type="text" class="form-control text-center text-black" id="exampleFormControlInput1" name="txtRut" placeholder="RUT Ejemplo: 12345678-9" required>
+                </div>
+                <div class="mb-3">
+                    <input type="email" class="form-control text-center text-black" id="exampleFormControlInput1" name="txtCorreo" placeholder="Correo *" required>
+                </div>
+                <div class="mb-3">
+                    <p>Fecha Nacimiento:</p>
+                    <input type="date" class="form-control text-center text-black" id="exampleFormControlInput1" name="dateFechaNacimiento" placeholder="Fecha Nacimiento" required>
+                </div>
+                <div class="mb-3">
+                    <select class="form-select" id="rut_empresa" name="empresa" aria-label="Default select example" required>
+                        <option selected>Empresa afiliada</option>
+                        {% for empresa in empresas %}
+                            <option value="{{ empresa.rut_empresa }}">{{ empresa.nombre_empresa }}</option>
+                        {% endfor %}
+                      </select>
+                </div>
+                <div class="mb-3">
+                    <select class="form-select" id="id_sucursal" name="sucursal" aria-label="Default select example" required>
+                        <option selected>Sucursal</option>
+                    </select>
+                </div>
+                <div class="mb-3">
+                    <input type="password" class="form-control text-center text-black" id="exampleFormControlInput1" name="txtContrasena" placeholder="Contraseña *" required>
+                </div>
+                <div class="mb-3">
+                    <input type="password" class="form-control text-center text-black" id="exampleFormControlInput1" name="txtReptContrasena" placeholder="Repetir Contraseña *" required>
+                </div>
+                <div class="mb-3">
+                    <input type="text" class="form-control text-center text-black" id="exampleFormControlInput1" name="txtDireccion" placeholder="Direccion *" required>
+                </div>
+                <div class="mt-3 mb-3 text-center">
+                    <a href="{% url 'login' %}" class="btn text-white mt-2" style="background-color: brown;">Cancelar</a>
+                    <button type="submit" onclick="validarRutYEnviarFormulario()" class="btn btn-success mt-2">Confirmar</button>
+                </div>
+        </form>
+    </div>
+</div>
+
+{% if error %}
+    <script>
+        error("{{ message }}")
+    </script>
+{% endif %}
+
+{% if exito %}
+    <script>
+        exito("{{ message }}")
+    </script>
+{% endif %}
+
+<script>
+    $(document).ready(function() {
+        // Cuando se cambia la empresa seleccionada
+        $('#rut_empresa').on('change', function() {
+            var empresa_id = $(this).val();
+            if (empresa_id) {
+                // Realiza una solicitud AJAX para cargar las sucursales relacionadas con la empresa
+                $.ajax({
+                    type: 'GET',
+                    url: '/ajax/cargar_sucursales/',  // Cambia esto a la URL correcta
+                    data: {'empresa_rut': empresa_id},
+                    success: function(data) {
+                        // Vacía y actualiza el menú desplegable de sucursales
+                        $('#id_sucursal').empty();
+                        data.forEach(function(item) {
+                            $('#id_sucursal').append($('<option>').text(item.nombre_sucursal).val(item.id_sucursal));
+                        });
+                    }
+                });
+            } else {
+                // Si no se selecciona una empresa, vacía el menú desplegable de sucursales
+                $('#id_sucursal').empty();
+            }
+        });
+    });
+
+    function validarRutYEnviarFormulario() {
+    var rutInput = document.getElementById('txtRut').value;
+    
+    // Llama a la función de validación de RUT
+    var esRutValido = validarRut(rutInput);
+    
+    // Verifica si el RUT es válido
+    if (esRutValido) {
+        // Aquí podrías enviar el formulario si lo deseas
+        document.getElementById('miFormulario').submit();
+    } else {
+        // Muestra la alerta de SweetAlert en caso de error
+        Swal.fire({
+            titleText: "Error",
+            text: "El RUT no es válido.",
+            icon: "error",
+            confirmButtonText: "Ok"
+        });
+    }
+}
+
+// Función para validar RUT
+function validarRut(rut) {
+    // Formato de RUT: 12345678-9
+    var patron = /^(\d{7,8})-([\dkK])$/;
+    
+    // Verifica el formato del RUT
+    if (!patron.test(rut)) {
+        return false;
+    }
+
+    // Separar el número y el dígito verificador
+    var partes = rut.split('-');
+    var rutNumero = partes[0];
+    var rutVerificador = partes[1];
+
+    // Calcular el dígito verificador esperado
+    var suma = 0;
+    var multiplicador = 2;
+    for (var i = rutNumero.length - 1; i >= 0; i--) {
+        suma += parseInt(rutNumero.charAt(i)) * multiplicador;
+        multiplicador = multiplicador < 7 ? multiplicador + 1 : 2;
+    }
+
+    var resto = suma % 11;
+    var digitoEsperado = resto !== 0 ? 11 - resto : 0;
+
+    // Verifica el dígito verificador
+    if (rutVerificador.toLowerCase() !== (digitoEsperado === 10 ? 'k' : digitoEsperado.toString())) {
+        return false;
+    }
+
+    return true;
+}
+</script>
+
+{% endblock %}

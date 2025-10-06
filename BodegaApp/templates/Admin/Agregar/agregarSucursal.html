@@ -1,0 +1,53 @@
+{% extends 'Admin/baseAdmin.html' %}
+{% load static %}
+{% block titulo %}
+Agregar Sucursal
+{% endblock %}
+{% block content %}
+<div style="padding: 4%;"></div>
+<div style="text-align: center; color: aliceblue;">
+    <h1>Agregar Sucursal</h1>
+</div>
+<section class="d-flex justify-content-center " id="formulario">
+    <div class="card col-sm-6 p-3" style="background-color: gray;">
+        <div class="mb-2">
+            <form action="{% url 'AGRESUCU' %}" method="POST" id="form" onsubmit="return validarSucursal(event) ">
+                {% csrf_token %}
+                <script>
+                    {% if mensaje %}
+                        Swal.fire({
+                            title: 'Error al guardar',
+                            text: '{{ mensaje }}',              
+                            icon: 'error',
+                            confirmButtonText: 'Aceptar'
+                        });
+                    {% endif %}
+                </script>
+                <div class="mb-2 form-input">
+                    <input type="text" class="form-control" style="border-radius: 10px; text-align: center;"
+                        name="nombre_sus" id="nombre_sus" placeholder="Ingrese nombre de sucursal *" autofocus required>
+                </div>
+                <div class="mb-2 form-input">
+                    <input type="text" class="form-control" style="border-radius: 10px; text-align: center;"
+                        name="direccion_sus" id="direccion_sus" placeholder="Ingrese dirección *" autofocus required>
+                </div>
+                <div class="mb-2 form-input">
+                    <label for="selectEmpresa">* Selecciona una empresa:</label>
+                    <select class="form-select" aria-label="Default select example" id="selectEmpresa" name="selectEmpresa">
+                        {% for empresa in empresas %}
+                        <option value="{{ empresa.rut_empresa }}">{{ empresa.nombre_empresa }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="d-grid gap-5 d-md-flex justify-content-md-center" style="padding-top: 15%;">
+                    <a href="{% url 'ADMSUCRUSAL' %}"><button class="btn btn-danger btn-lg me-md-5"
+                            type="button">Cancelar</button></a>
+                    <button class="btn btn-success btn-lg" type="submit">Confirmar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</section>
+
+{% endblock %}
